@@ -261,7 +261,7 @@ grid.addEventListener("click", event => {
   if (card) openModal(cars.find(car => car.id === Number(card.dataset.id)));
 });
 
-document.querySelectorAll(".nav-link").forEach(button => {
+document.querySelectorAll(".nav-link[data-view]").forEach(button => {
   button.addEventListener("click", () => {
     activeView = button.dataset.view;
     document.querySelectorAll(".nav-link").forEach(item => item.classList.toggle("active", item === button));
