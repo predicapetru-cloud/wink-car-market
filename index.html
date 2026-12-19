@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wink</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>W</text></svg>" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Wink">
+        <span class="brand-mark">V</span>
+        <span>WINK</span>
+      </a>
+      <nav class="nav" aria-label="Navigare principală">
+        <button class="nav-link active" data-view="catalog">Mașini</button>
+        <button class="nav-link" data-view="favorites">Favorite <span id="favoriteCount">0</span></button>
+      </nav>
+      <div class="balance">
+        <span>Cash</span>
+        <strong id="balance">2.500.000 lei</strong>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-glow"></div>
+        <div class="hero-copy">
+          <p class="eyebrow">SHOWROOM ROMANIA // 2026</p>
+          <h1>Găsește mașina<br /><em>care te reprezintă.</em></h1>
+          <p class="hero-text">Modele reale, prețuri orientative și stoc de configurații.</p>
+        </div>
+        <div class="hero-car" aria-label="Imagine mașină de lux">
+          <div class="car-shadow"></div>
+          <div class="car-body">
+            <div class="car-cabin"></div>
+            <div class="car-light"></div>
+            <div class="car-wheel wheel-left"></div>
+            <div class="car-wheel wheel-right"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="market">
+        <div class="toolbar">
+          <div>
+            <p class="section-kicker">COLECȚIA 2026</p>
+            <h2 id="sectionTitle">Mașini disponibile</h2>
+          </div>
+          <div class="filters">
+            <label class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Zm5.1-2.4L21 21" /></svg>
+              <input id="search" type="search" placeholder="Caută mașină" />
+            </label>
+            <select id="category" aria-label="Filtrează categoria">
+              <option value="all">Toate clasele</option>
+              <option value="Electric">Electric</option>
+              <option value="Compact">Compact</option>
+              <option value="Sport">Sport</option>
+              <option value="SUV">SUV</option>
+              <option value="Clasic">Clasic</option>
+              <option value="Muscle">Muscle</option>
+            </select>
+            <select id="sort" aria-label="Sortează mașinile">
+              <option value="featured">Recomandate</option>
+              <option value="priceAsc">Preț crescător</option>
+              <option value="priceDesc">Preț descrescător</option>
+              <option value="speed">Cel mai rapid</option>
+            </select>
+          </div>
+        </div>
+        <div id="carGrid" class="car-grid"></div>
+      </section>
+    </main>
+
+    <div id="detailModal" class="modal" aria-hidden="true">
+      <div class="modal-backdrop"></div>
+      <article class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalName">
+        <button class="modal-close" aria-label="Închide">×</button>
+        <div id="modalVisual" class="modal-visual"></div>
+        <div class="modal-info">
+          <p id="modalCategory" class="section-kicker"></p>
+          <h2 id="modalName"></h2>
+          <p id="modalDesc"></p>
+          <div class="stats">
+            <div><span>Viteză</span><strong id="modalSpeed"></strong></div>
+            <div><span>Accelerație</span><strong id="modalAccel"></strong></div>
+            <div><span>Frânare</span><strong id="modalBrake"></strong></div>
+          </div>
+          <button id="buyButton" class="buy-button">Cumpără</button>
+        </div>
+      </article>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
