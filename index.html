@@ -19,6 +19,7 @@
       </a>
       <nav class="nav" aria-label="Navigare principală">
         <button class="nav-link active" data-view="catalog">Mașini</button>
+        <button id="openScanner" class="nav-link">Scanează mașina</button>
         <button class="nav-link" data-view="favorites">Favorite <span id="favoriteCount">0</span></button>
       </nav>
       <div class="balance">
@@ -99,6 +100,29 @@
     </div>
 
     <div id="toast" class="toast" role="status"></div>
+    <div id="scannerModal" class="modal" aria-hidden="true">
+      <div class="scanner-backdrop"></div>
+      <article class="scanner-card" role="dialog" aria-modal="true" aria-labelledby="scannerTitle">
+        <button id="closeScanner" class="modal-close" aria-label="Închide">×</button>
+        <div class="scanner-heading">
+          <p class="section-kicker">SCANARE AUTOMOBIL</p>
+          <h2 id="scannerTitle">Poziționează mașina în cadru</h2>
+        </div>
+        <div class="scanner-view">
+          <video id="cameraFeed" autoplay playsinline muted></video>
+          <canvas id="scanCanvas" hidden></canvas>
+          <img id="scanPreview" alt="Fotografia mașinii scanate" hidden />
+          <div class="scan-frame" id="scanFrame">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <div id="scanResult" class="scan-result" hidden></div>
+        <div class="scanner-actions">
+          <button id="captureButton" class="buy-button">Fotografiază</button>
+          <button id="retryButton" class="buy-button secondary" hidden>Scanează din nou</button>
+        </div>
+      </article>
+    </div>
     <script src="app.js"></script>
   </body>
 </html>
