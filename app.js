@@ -100,6 +100,32 @@ grid.addEventListener("click", event => {
     favorites.has(id) ? favorites.delete(id) : favorites.add(id);
     localStorage.setItem("viceFavorites", JSON.stringify([...favorites]));
     render();
+
+    let installPrompt = null;
+    const installButton = document.getElementById("installButton");
+
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.hidden = false;
+    });
+
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installButton.hidden = true;
+      toast("Wink a fost instalată");
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+    }
     return;
   }
   const card = event.target.closest(".car-card");
