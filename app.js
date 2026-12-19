@@ -126,6 +126,135 @@ grid.addEventListener("click", event => {
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
     }
+
+    const scannerModal = document.getElementById("scannerModal");
+    const openScanner = document.getElementById("openScanner");
+    const closeScanner = document.getElementById("closeScanner");
+    const cameraFeed = document.getElementById("cameraFeed");
+    const scanCanvas = document.getElementById("scanCanvas");
+    const scanPreview = document.getElementById("scanPreview");
+    const captureButton = document.getElementById("captureButton");
+    const retryButton = document.getElementById("retryButton");
+    const scanFrame = document.getElementById("scanFrame");
+    const scanResult = document.getElementById("scanResult");
+    let cameraStream = null;
+
+    async function openCameraScanner() {
+      scannerModal.classList.add("open");
+      scannerModal.setAttribute("aria-hidden", "false");
+      scanPreview.hidden = true;
+      cameraFeed.hidden = false;
+      scanFrame.hidden = false;
+      captureButton.hidden = false;
+      retryButton.hidden = true;
+      scanResult.hidden = true;
+
+      if (!navigator.mediaDevices?.getUserMedia) {
+        scanResult.hidden = false;
+        scanResult.innerHTML = "<strong>Camera indisponibilă</strong>Deschide Wink în Chrome sau Safari pe HTTPS și permite accesul la cameră.";
+        captureButton.hidden = true;
+        return;
+      }
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        cameraFeed.srcObject = cameraStream;
+      } catch (error) {
+        scanResult.hidden = false;
+        scanResult.innerHTML = "<strong>Acces la cameră blocat</strong>Permite accesul la cameră în setările browserului și încercați din nou.";
+        captureButton.hidden = true;
+      }
+    }
+
+    function closeCameraScanner() {
+      scannerModal.classList.remove("open");
+      scannerModal.setAttribute("aria-hidden", "true");
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+      cameraFeed.srcObject = null;
+    }
+
+    function analyzeCapturedFrame() {
+      const context = scanCanvas.getContext("2d", { willReadFrequently: true });
+      scanCanvas.width = cameraFeed.videoWidth || 1280;
+      scanCanvas.height = cameraFeed.videoHeight || 720;
+      context.drawImage(cameraFeed, 0, 0, scanCanvas.width, scanCanvas.height);
+      scanPreview.src = scanCanvas.toDataURL("image/jpeg", 0.82);
+
+      const width = scanCanvas.width;
+      const height = scanCanvas.height;
+      const pixels = context.getImageData(0, 0, width, height).data;
+      let red = 0, green = 0, blue = 0, count = 0;
+      const step = Math.max(4, Math.floor(pixels.length / 4000 / 4) * 4);
+
+      for (let i = 0; i < pixels.length; i += step * 4) {
+        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+        if (r + g + b > 45 && r + g + b < 690) {
+          red += r; green += g; blue += b; count++;
+        }
+      }
+      if (!count) count = 1;
+      return { r: red / count, g: green / count, b: blue / count };
+    }
+
+    function findClosestCar(color) {
+      const palettes = {
+        "BMW i5 M60": [100, 120, 130],
+        "Audi A6 e-tron": [125, 135, 140],
+        "Mercedes-Benz AMG GT": [100, 110, 125],
+        "Porsche 911 Carrera": [210, 120, 110],
+        "BMW X5 xDrive50e": [140, 145, 125],
+        "Dacia Duster Extreme": [190, 140, 70],
+        "Volkswagen Golf GTI": [220, 80, 70],
+        "Toyota GR86": [80, 160, 200],
+        "Ford Mustang GT": [45, 120, 180]
+      };
+      let best = cars[0];
+      let bestDistance = Infinity;
+      Object.entries(palettes).forEach(([name, palette]) => {
+        const distance = Math.hypot(color.r - palette[0], color.g - palette[1], color.b - palette[2]);
+        const car = cars.find(item => item.name === name);
+        if (car && distance < bestDistance) {
+          bestDistance = distance;
+          best = car;
+        }
+      });
+      const confidence = Math.max(52, Math.round(96 - bestDistance / 3));
+      return { car: best, confidence: Math.min(confidence, 91) };
+    }
+
+    openScanner.addEventListener("click", openCameraScanner);
+    closeScanner.addEventListener("click", closeCameraScanner);
+    document.querySelector(".scanner-backdrop").addEventListener("click", closeCameraScanner);
+
+    captureButton.addEventListener("click", () => {
+      if (!cameraFeed.videoWidth) {
+        toast("Așteaptă ca camera să se activeze");
+        return;
+      }
+      const color = analyzeCapturedFrame();
+      const match = findClosestCar(color);
+
+      cameraFeed.hidden = true;
+      scanPreview.hidden = false;
+      scanFrame.hidden = true;
+      captureButton.hidden = true;
+      retryButton.hidden = false;
+      scanResult.hidden = false;
+      scanResult.innerHTML = `<strong>${match.car.name}</strong>
+        Potrivire orientativă: ${match.confidence}% · ${match.car.category}<br>
+        <span>Preț estimat: ${money(match.car.price)}</span>`;
+    });
+
+    retryButton.addEventListener("click", openCameraScanner);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && scannerModal.classList.contains("open")) closeCameraScanner();
+    });
     return;
   }
   const card = event.target.closest(".car-card");
